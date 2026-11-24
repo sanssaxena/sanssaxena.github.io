@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sanskriti Saxena — Mission Control</title>
 <script>
@@ -494,7 +496,7 @@
 </section>
 
 <footer>
-  <p><a class="replay" href="#" onclick="try { localStorage.removeItem('introSeen'); } catch (e) {} location.reload(); return false;">&#8635; replay launch sequence</a></p>
+  <p><a class="replay" id="replay" href="#">&#8635; replay launch sequence</a></p>
   <p>&copy; 2026 Sanskriti Saxena — broadcasting from Mumbai, Earth.</p>
 </footer>
 
@@ -892,6 +894,13 @@
     }
     run();
   })();
+
+  // ---------- Replay link ----------
+  document.getElementById('replay').addEventListener('click', function(e){
+    e.preventDefault();
+    try { localStorage.removeItem('introSeen'); } catch (err) {}
+    location.reload();
+  });
 </script>
 
 </body>
