@@ -1,19 +1,25 @@
-<!DOCTYPE html>
+#<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Sanskriti Saxena: writer and essayist. Essays, projects and a sky full of stars.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sanskriti Saxena — Mission Control</title>
 <script>
   try {
-    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var seen = false;
-    try { seen = !!localStorage.getItem('introSeen'); } catch (e) {}
-    if (!calm && !seen) {
-      document.documentElement.classList.add('intro-on');
-    }
+    var de = document.documentElement;
+    var osCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var calmPref = false, readablePref = false, seen = false;
+    try {
+      calmPref = !!localStorage.getItem('calm');
+      readablePref = !!localStorage.getItem('readable');
+      seen = !!localStorage.getItem('introSeen');
+    } catch (e) {}
+    if (calmPref) de.classList.add('calm');
+    if (readablePref) de.classList.add('readable');
+    if (!osCalm && !calmPref && !seen) de.classList.add('intro-on');
   } catch (e) {}
 </script>
 <style>
@@ -45,15 +51,15 @@
     background:var(--void);
     color:var(--cream);
     font-family:'VT323', 'Courier New', monospace;
-    font-size:20px;
+    font-size:1.25rem;
     line-height:1.55;
     overflow-x:hidden;
     cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'><polygon points='11,0 14,8 22,11 14,14 11,22 8,14 0,11 8,8' fill='%23FFB100' stroke='%2305050C' stroke-width='1'/></svg>") 11 11, auto;
   }
 
   h1, h2{ font-family:'Press Start 2P', 'Courier New', monospace; }
-  h1{ font-size:clamp(22px, 6vw, 56px); line-height:1.5; overflow-wrap:anywhere; }
-  h2{ font-size:clamp(16px, 4.4vw, 26px); margin-bottom:18px; line-height:1.5; text-wrap:balance; }
+  h1{ font-size:clamp(1.375rem, 6vw, 3.5rem); line-height:1.5; overflow-wrap:anywhere; }
+  h2{ font-size:clamp(1rem, 4.4vw, 1.625rem); margin-bottom:18px; line-height:1.5; text-wrap:balance; }
 
   a{ color:var(--cyan); }
 
@@ -95,14 +101,29 @@
 
   .tagline{
     margin-top:18px;
-    font-size:22px;
+    font-size:1.375rem;
+    min-height:3.2em;
     color:rgba(244,239,225,0.85);
+  }
+  .caret{
+    display:inline-block;
+    width:0.5em; height:1em;
+    margin-left:4px;
+    background:var(--amber);
+    vertical-align:-0.12em;
+    animation:blink 1s steps(1) infinite;
+  }
+  .hero-content h1.glitch, .hero-content h1:hover{ animation:glitch 0.35s steps(2) 1; }
+  @keyframes glitch{
+    0%{ text-shadow:3px 0 var(--magenta), -3px 0 var(--cyan); transform:translate(1px, 0); }
+    50%{ text-shadow:-3px 0 var(--magenta), 3px 0 var(--cyan); transform:translate(-1px, 1px); }
+    100%{ text-shadow:none; transform:none; }
   }
 
   .scroll-cue{
     display:inline-block;
     margin-top:52px;
-    font-size:26px;
+    font-size:1.625rem;
     color:var(--amber);
     text-decoration:none;
     animation:bounce 1.6s infinite;
@@ -169,17 +190,18 @@
   }
   .planet-3{
     width:18px; height:18px; top:-9px;
-    background:linear-gradient(135deg, var(--cream) 50%, #a89f88 50%);
+    border-radius:0;
+    animation:counterspin 21s linear infinite;
   }
-  .planet-3::after{
-    content:"";
-    position:absolute;
-    top:50%; left:50%;
-    width:34px; height:9px;
-    border:2px solid var(--amber);
-    border-radius:50%;
-    transform:translate(-50%,-50%) rotate(-20deg);
+  .planet-3 .ringed{
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    overflow:visible;
     pointer-events:none;
+  }
+  @keyframes counterspin{
+    from{ transform:translateX(-50%) rotate(0deg); }
+    to{ transform:translateX(-50%) rotate(-360deg); }
   }
   .moon-orbit{
     position:absolute; top:50%; left:50%;
@@ -218,38 +240,113 @@
   .panel p{ max-width:60ch; overflow-wrap:anywhere; }
   .panel p + p{ margin-top:14px; }
 
-  .missions{ list-style:none; margin-top:22px; display:flex; flex-direction:column; gap:20px; }
-  .missions a{
-    font-size:24px;
-    color:var(--cyan);
-    text-decoration:none;
-    border-bottom:2px dashed var(--cyan);
-  }
-  .missions a{ transition:color 0.15s ease, border-color 0.15s ease; }
-  .missions a:hover{ color:var(--magenta); border-bottom-color:var(--magenta); }
-  .missions span{ display:block; margin-top:4px; font-size:18px; color:rgba(244,239,225,0.8); }
+  /* ---------- mission control hub: expandable cards ---------- */
+  .hub{ justify-content:flex-start; padding-top:max(72px, 10vh); }
+  .hub-wrap{ width:100%; max-width:clamp(300px, 92vw, 620px); position:relative; z-index:1; }
+  .hub-wrap > h2{ text-align:center; margin-bottom:8px; }
+  .hub-sub{ text-align:center; margin-bottom:28px; color:rgba(244,239,225,0.8); }
 
-  .email-link{
-    display:inline-block;
-    margin-top:20px;
-    padding-bottom:4px;
-    font-size:clamp(15px, 4.9vw, 26px);
-    color:var(--amber);
-    text-decoration:none;
-    border-bottom:2px dashed var(--amber);
-    max-width:100%;
+  .card{
+    background:rgba(11,14,35,0.9);
+    border:4px solid var(--amber);
+    box-shadow:6px 6px 0 rgba(255,177,0,0.35);
+    margin-bottom:22px;
+    scroll-margin-top:20px;
+  }
+  .card-h, .sub-h{ margin:0; font-weight:normal; font-size:inherit; }
+  .card-head{
+    display:flex; align-items:center; gap:16px;
+    width:100%;
+    padding:16px 18px;
+    background:none; border:0;
+    color:var(--cream);
+    text-align:left;
+    font:inherit;
+    transition:background 0.15s ease;
+  }
+  .card-head:hover{ background:rgba(255,177,0,0.08); }
+  .card-title{ flex:1; min-width:0; }
+  .card-title .t{
+    display:block;
+    font-family:'Press Start 2P', 'Courier New', monospace;
+    font-size:clamp(0.6875rem, 3.3vw, 0.9375rem);
+    line-height:1.5;
     overflow-wrap:anywhere;
-    transition:color 0.15s ease, border-color 0.15s ease;
   }
-  .email-link:hover{ color:var(--magenta); border-bottom-color:var(--magenta); }
-  .channels{ margin-top:22px; font-size:18px; }
-  .channels a{
+  .card-title .s{ display:block; margin-top:4px; font-size:1.125rem; color:rgba(244,239,225,0.75); }
+
+  .pico{ position:relative; flex:none; width:28px; height:28px; border-radius:50%; }
+  .pico-cyan{ background:linear-gradient(135deg, var(--cyan) 50%, #1c7fa3 50%); }
+  .pico-magenta{ background:linear-gradient(135deg, var(--magenta) 50%, #9c2e63 50%); }
+  .pico-ring{ overflow:visible; }
+  .pico-ring .ringed{
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    overflow:visible;
+  }
+  .card-head:hover .pico, .card-head[aria-expanded="true"] .pico{ animation:bob 1.2s ease-in-out infinite; }
+  @keyframes bob{ 50%{ transform:translateY(-3px); } }
+
+  .plus{ position:relative; flex:none; width:16px; height:16px; color:var(--amber); }
+  .plus::before, .plus::after{ content:""; position:absolute; background:currentColor; transition:transform 0.25s ease; }
+  .plus::before{ left:0; right:0; top:6px; height:4px; }
+  .plus::after{ top:0; bottom:0; left:6px; width:4px; }
+  [aria-expanded="true"] > .plus::after{ transform:scaleY(0); }
+
+  .expand{ display:grid; grid-template-rows:0fr; transition:grid-template-rows 0.35s ease; }
+  .expand.open{ grid-template-rows:1fr; }
+  .expand > .inner{ overflow:hidden; min-height:0; }
+  .pad{ padding:4px 20px 20px; }
+  .pad p{ max-width:60ch; overflow-wrap:anywhere; }
+  .pad p + .sub{ margin-top:14px; }
+
+  .crew{ list-style:none; display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 16px; }
+  .crew li{ border:2px solid rgba(244,239,225,0.5); padding:1px 10px; font-size:1.0625rem; }
+  .crew b{ font-weight:normal; color:var(--cyan); margin-right:6px; }
+
+  .sub{ border-top:2px dashed rgba(76,217,255,0.35); }
+  .sub-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    width:100%;
+    padding:12px 0;
+    background:none; border:0;
     color:var(--cyan);
-    text-decoration:none;
-    border-bottom:2px dashed var(--cyan);
+    font:inherit; font-size:1.375rem;
+    text-align:left;
+    transition:color 0.15s ease;
+  }
+  .sub-head:hover{ color:var(--magenta); }
+  .sub .plus{ color:inherit; width:12px; height:12px; }
+  .sub .plus::before{ top:4px; }
+  .sub .plus::after{ left:4px; }
+  .sub .pad{ padding:0 0 14px; }
+
+  .go{
+    display:inline-block; margin-top:12px;
+    color:var(--amber); text-decoration:none;
+    border-bottom:2px dashed var(--amber);
     transition:color 0.15s ease, border-color 0.15s ease;
   }
-  .channels a:hover{ color:var(--magenta); border-bottom-color:var(--magenta); }
+  .go:hover{ color:var(--magenta); border-bottom-color:var(--magenta); }
+  .go.inline{ margin-top:0; }
+
+  .btn{
+    background:var(--amber); color:var(--void);
+    border:0; padding:12px 16px;
+    font-family:'Press Start 2P', 'Courier New', monospace; font-size:0.75rem;
+    box-shadow:4px 4px 0 var(--cream);
+    transition:transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .btn:hover{ transform:translate(2px,2px); box-shadow:2px 2px 0 var(--cream); }
+  .btn:active{ transform:translate(4px,4px); box-shadow:0 0 0 var(--cream); }
+  .btn.alt{ background:var(--deep); color:var(--cream); border:2px solid var(--cream); box-shadow:none; padding:9px 12px; }
+  .reveal-row{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:14px 0 18px; }
+  .email-link{
+    font-size:clamp(0.9375rem, 4.9vw, 1.5rem);
+    color:var(--amber); text-decoration:none;
+    border-bottom:2px dashed var(--amber);
+    overflow-wrap:anywhere;
+  }
   .email-link:hover{ color:var(--magenta); border-bottom-color:var(--magenta); }
 
   .launch-status{
@@ -257,7 +354,7 @@
     align-items:center;
     gap:10px;
     margin-top:22px;
-    font-size:16px;
+    font-size:1rem;
   }
   .status-light{
     width:12px; height:12px;
@@ -283,12 +380,13 @@
     text-decoration:none;
   }
   .nav-dot.active{ background:var(--amber); border-color:var(--amber); }
+  .nav-dot::before{ content:""; position:absolute; inset:-12px; }
   .nav-dot::after{
     content:attr(data-label);
     position:absolute; right:24px; top:50%;
     transform:translateY(-50%);
     font-family:'VT323', 'Courier New', monospace;
-    font-size:16px;
+    font-size:1rem;
     white-space:nowrap;
     background:var(--deep);
     padding:3px 9px;
@@ -305,33 +403,28 @@
   }
 
   footer{
+    position:relative; z-index:1;
+    display:flex; flex-direction:column; align-items:center; gap:2px; line-height:1.3;
+    max-width:640px; margin:0 auto;
+    padding:0 20px calc(40px + env(safe-area-inset-bottom, 0px));
     text-align:center;
-    padding:36px 16px calc(56px + env(safe-area-inset-bottom, 0px));
-    font-size:16px;
+    font-size:1rem;
     color:rgba(244,239,225,0.6);
-    position:relative;
-    z-index:1;
   }
-
-  footer .replay{
-    color:var(--cyan);
-    text-decoration:none;
-    border-bottom:1px dashed var(--cyan);
-    transition:color 0.15s ease, border-color 0.15s ease;
-  }
-  footer .replay:hover{ color:var(--magenta); border-bottom-color:var(--magenta); }
-  footer p + p{ margin-top:10px; }
+  footer p{ margin:0; text-wrap:balance; }
+  footer .sig{ color:rgba(244,239,225,0.8); }
+  footer .fine{ font-size:0.95rem; }
 
   @media (min-width:1100px){
-    body{ font-size:22px; }
-    .tagline{ font-size:26px; }
+    body{ font-size:1.375rem; }
+    .tagline{ font-size:1.625rem; }
     .orbit-system{ top:30px; right:60px; transform:scale(1.2); transform-origin:top right; }
     .panel{ padding:44px 40px; }
   }
   @media (max-height:560px){
     .section{ padding:56px 24px; }
-    .intro-log{ min-height:0; font-size:16px; }
-    .intro-count{ font-size:36px; min-height:1.4em; }
+    .intro-log{ min-height:0; font-size:1rem; }
+    .intro-count{ font-size:2.25rem; min-height:1.4em; }
     .intro-rocket{ width:30px; height:50px; margin-left:-15px; bottom:5%; }
   }
 
@@ -339,7 +432,8 @@
   ::-webkit-scrollbar-track{ background:var(--void); }
   ::-webkit-scrollbar-thumb{ background:var(--amber); }
 
-  :focus-visible{ outline:2px dashed var(--cyan); outline-offset:3px; }
+  :focus-visible{ outline:3px dashed var(--cyan); outline-offset:3px; }
+  main:focus{ outline:none; }
 
   /* ---------- launch sequence intro ---------- */
   html.intro-on{ overflow:hidden; }
@@ -359,14 +453,14 @@
   .intro-log{
     width:100%; max-width:440px;
     min-height:150px;
-    font-size:20px;
+    font-size:1.25rem;
     line-height:1.6;
     color:var(--cyan);
   }
   .intro-log .ok{ color:var(--amber); }
   .intro-count{
     font-family:'Press Start 2P', 'Courier New', monospace;
-    font-size:clamp(44px, 15vw, 88px);
+    font-size:clamp(2.75rem, 15vw, 5.5rem);
     color:var(--amber);
     display:flex;
     align-items:center;
@@ -379,7 +473,7 @@
   }
   .intro-skip{
     position:absolute; bottom:24px;
-    font-size:16px;
+    font-size:1rem;
     color:rgba(244,239,225,0.5);
   }
   .intro-rocket{
@@ -408,18 +502,76 @@
 
   @media (prefers-reduced-motion: reduce){
     *{ animation:none !important; transition:none !important; }
+    html{ scroll-behavior:auto; }
   }
+
+  /* ---------- accessibility ---------- */
+  .sr-only{
+    position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0;
+    overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap;
+  }
+  .skip{
+    position:fixed; left:12px; top:-80px; z-index:300;
+    background:var(--amber); color:var(--void);
+    padding:10px 14px; font-size:1.1rem; text-decoration:none;
+  }
+  .skip:focus{ top:12px; }
+
+  .a11y-opts{
+    display:flex; flex-wrap:wrap; justify-content:center;
+    gap:0 22px;
+    margin-bottom:6px;
+  }
+  .opt{
+    background:none; border:0;
+    padding:5px 2px;
+    font:inherit; font-size:1.1rem;
+    color:rgba(244,239,225,0.9);
+    text-decoration:underline dashed 1px;
+    text-underline-offset:6px;
+    transition:color 0.15s ease;
+  }
+  .opt::before{ content:"[ ] "; content:"[ ] " / ""; }
+  .opt[aria-pressed="true"]{ color:var(--amber); text-decoration-style:solid; }
+  .opt[aria-pressed="true"]::before{ content:"[x] "; content:"[x] " / ""; }
+  .opt-action::before{ content:none; }
+  .opt:hover:not(:disabled){ color:var(--magenta); }
+  .opt:disabled{ opacity:0.75; }
+
+  /* calm mode: stops all decorative motion (the sky animation is stopped in script) */
+  html.calm *, html.calm *::before, html.calm *::after{ animation:none !important; transition:none !important; }
+  html.calm{ scroll-behavior:auto; }
+  html.calm .caret, html.calm #replay{ display:none; }
+
+  /* readable text: plain sans-serif, larger, no scanlines, normal cursor */
+  html.readable body{ font-size:1.15rem; line-height:1.65; }
+  html.readable *, html.readable *::before, html.readable *::after{
+    font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+    letter-spacing:0.01em;
+  }
+  html.readable h1, html.readable h2, html.readable .card-title .t, html.readable .btn{ font-weight:700; }
+  html.readable .card-title .t{ font-size:clamp(1rem, 3.6vw, 1.15rem); }
+  html.readable .card-title .s, html.readable .crew li, html.readable .go, html.readable .email-link{ font-size:1.05rem; }
+  html.readable .sub-head{ font-size:1.15rem; }
+  html.readable .btn{ font-size:0.95rem; }
+  html.readable .scanlines{ display:none; }
+  html.readable, html.readable *{ cursor:auto !important; }
+  html.readable a, html.readable button, html.readable .nav-dot{ cursor:pointer !important; }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to main content</a>
+<a class="skip" href="#a11y">Jump to page options</a>
 
-<canvas id="sky"></canvas>
+
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="scanlines" aria-hidden="true"></div>
 
-<div id="intro" aria-hidden="true">
-  <div class="intro-log" id="intro-log"></div>
-  <div class="intro-count" id="intro-count"></div>
-  <svg class="intro-rocket" id="intro-rocket" viewBox="0 0 24 40">
+<div id="intro" role="status">
+  <p class="sr-only">Launch sequence playing. Press any key or tap to skip.</p>
+  <div class="intro-log" id="intro-log" aria-hidden="true"></div>
+  <div class="intro-count" id="intro-count" aria-hidden="true"></div>
+  <svg class="intro-rocket" id="intro-rocket" viewBox="0 0 24 40" aria-hidden="true" focusable="false">
     <g class="flame">
       <rect x="8" y="32" width="8" height="6" fill="#ffb100"/>
       <rect x="10" y="32" width="4" height="8" fill="#ff4fa3"/>
@@ -433,71 +585,155 @@
     <rect x="10" y="16" width="4" height="4" fill="#0b0e23"/>
     <rect x="11" y="17" width="1" height="1" fill="#4cd9ff"/>
   </svg>
-  <div class="intro-skip">tap anywhere to skip</div>
+  <div class="intro-skip" aria-hidden="true">tap anywhere to skip</div>
 </div>
 
 <nav class="orbit-nav" aria-label="Section navigation">
-  <a href="#launchpad" class="nav-dot active" data-label="Launchpad"></a>
-  <a href="#manifest" class="nav-dot" data-label="Manifest"></a>
-  <a href="#endeavours" class="nav-dot" data-label="Endeavours"></a>
-  <a href="#transmission" class="nav-dot" data-label="Transmission"></a>
+  <a href="#launchpad" class="nav-dot active" data-label="Launchpad" aria-label="Launchpad (top of page)"></a>
+  <a href="#manifest" class="nav-dot" data-label="Manifest" aria-label="Crew Manifest"></a>
+  <a href="#endeavours" class="nav-dot" data-label="Endeavours" aria-label="Endeavours"></a>
+  <a href="#transmission" class="nav-dot" data-label="Transmission" aria-label="Transmission"></a>
 </nav>
 
+<main id="main" tabindex="-1">
 <section id="launchpad" class="section">
   <div class="orbit-system" aria-hidden="true">
     <div class="sun"></div>
     <div class="orbit orbit-1"><div class="planet planet-1"><div class="moon-orbit"><div class="moon"></div></div></div></div>
     <div class="orbit orbit-2"><div class="planet planet-2"></div></div>
-    <div class="orbit orbit-3"><div class="planet planet-3"></div></div>
+    <div class="orbit orbit-3"><div class="planet planet-3"><svg class="ringed" viewBox="0 0 56 36" width="52" height="34" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="ringg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0.5" stop-color="#f4efe1"/><stop offset="0.5" stop-color="#a89f88"/></linearGradient></defs>
+      <g fill="none" stroke="#ffb100" stroke-width="2" transform="rotate(-18 28 18)">
+        <path d="M4 18 A24 7 0 0 1 52 18"/>
+        <path d="M9 18 A19 5.4 0 0 1 47 18" stroke-opacity="0.75"/>
+      </g>
+      <circle cx="28" cy="18" r="11" fill="url(#ringg1)"/>
+      <g fill="none" stroke="#ffb100" stroke-width="2" transform="rotate(-18 28 18)">
+        <path d="M4 18 A24 7 0 0 0 52 18"/>
+        <path d="M9 18 A19 5.4 0 0 0 47 18" stroke-opacity="0.75"/>
+      </g>
+    </svg></div></div>
   </div>
   <div class="hero-content">
     <h1>Sanskriti Saxena</h1>
-    <p class="tagline">Currently in orbit. Send a signal if you're passing by.</p>
-    <a href="#manifest" class="scroll-cue" aria-label="Scroll to next section">▾</a>
+    <p class="tagline"><span class="sr-only">Currently in orbit. Send a signal if you’re passing by.</span><span id="typed" aria-hidden="true">Currently in orbit. Send a signal if you’re passing by.</span><span class="caret" aria-hidden="true"></span></p>
+    <a href="#hub" class="scroll-cue" aria-label="Scroll to next section">▾</a>
   </div>
 </section>
 
-<section id="manifest" class="section">
-  <div class="panel">
-    <h2>Crew Manifest</h2>
-    <p>Taurus, 2004 model, currently in orbit around law and business. But that’s not the whole flight plan: I read, I write, and I make new things just because.</p>
-    <p>My favorite landing sites are mountains, and my favorite frequency is a ghazal drifting through the headphones. Red Bull stays on board as backup fuel.</p>
-  </div>
-</section>
+<section id="hub" class="section hub">
+  <div class="hub-wrap">
+    <h2>Mission Control</h2>
+    <p class="hub-sub">Pick a planet to explore.</p>
 
-<section id="endeavours" class="section">
-  <div class="panel">
-    <h2>Endeavours</h2>
-    <p>Missions that have already left the launchpad.</p>
-    <ul class="missions">
-      <li>
-        <a href="https://the-reading-room-quiz.vercel.app" target="_blank" rel="noopener">The Reading Room Quiz</a>
-        <span>A creature-based quiz to find out what kind of reader you are.</span>
-      </li>
-      <li>
-        <a href="https://open.substack.com/pub/sanskritay" target="_blank" rel="noopener">Field Notes on Being</a>
-        <span>My Substack, where I write personal essays like field research.</span>
-      </li>
-    </ul>
-    <div class="launch-status">
-      <span class="status-light" aria-hidden="true"></span>
-      <span>More missions in the queue</span>
-    </div>
-  </div>
-</section>
+    <article class="card" id="manifest">
+      <h3 class="card-h">
+        <button class="card-head" id="manifest-btn" aria-expanded="false" aria-controls="manifest-body">
+          <span class="pico pico-cyan" aria-hidden="true"></span>
+          <span class="card-title"><span class="t">Crew Manifest</span><span class="s">Who’s flying this thing</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </button>
+      </h3>
+      <div class="expand" id="manifest-body" role="region" aria-labelledby="manifest-btn"><div class="inner"><div class="pad">
+        <ul class="crew">
+          <li><b>Role</b>Writer &amp; essayist</li>
+          <li><b>Sign</b>Taurus</li>
+          <li><b>Model year</b>2004</li>
+          <li><b>Home port</b>Mumbai, Earth</li>
+          <li><b>Backup fuel</b>Red Bull</li>
+        </ul>
+        <p>Hi, I’m Sanskriti. A writer with an essayist’s voice and a researcher’s discipline, with law and business as a second orbit. Open a compartment to read the rest of the mission file.</p>
 
-<section id="transmission" class="section">
-  <div class="panel">
-    <h2>Open a Transmission</h2>
-    <p>Mission control is listening. Send a signal on this frequency:</p>
-    <a class="email-link" href="mailto:sanskritisaxenaofficial@gmail.com">sanskritisaxenaofficial@gmail.com</a>
-    <p class="channels">Or hail me on another channel: <a href="https://www.linkedin.com/in/sanskritiisaxxenaa" target="_blank" rel="noopener">LinkedIn</a></p>
+        <div class="sub">
+          <h4 class="sub-h"><button class="sub-head" id="m1-btn" aria-expanded="false" aria-controls="m1-body"><span>Primary craft: writing</span><span class="plus" aria-hidden="true"></span></button></h4>
+          <div class="expand" id="m1-body" role="region" aria-labelledby="m1-btn"><div class="inner"><div class="pad"><p>I write personal and cultural essays on Field Notes on Being, pairing lyrical storytelling with evidence and context. Every piece is researched, written, edited and published by me.</p></div></div></div>
+        </div>
+        <div class="sub">
+          <h4 class="sub-h"><button class="sub-head" id="m2-btn" aria-expanded="false" aria-controls="m2-body"><span>Side missions: building things</span><span class="plus" aria-hidden="true"></span></button></h4>
+          <div class="expand" id="m2-body" role="region" aria-labelledby="m2-btn"><div class="inner"><div class="pad"><p>I make reader-facing projects, like an interactive quiz that sorts readers into creature archetypes, and an indie game where cats at the end of the world order drinks that match a feeling.</p></div></div></div>
+        </div>
+        <div class="sub">
+          <h4 class="sub-h"><button class="sub-head" id="m3-btn" aria-expanded="false" aria-controls="m3-body"><span>Second orbit: law &amp; business</span><span class="plus" aria-hidden="true"></span></button></h4>
+          <div class="expand" id="m3-body" role="region" aria-labelledby="m3-btn"><div class="inner"><div class="pad"><p>I’m training in law and business too. It gave me structure, precision, and the habit of backing an argument with evidence.</p></div></div></div>
+        </div>
+        <div class="sub">
+          <h4 class="sub-h"><button class="sub-head" id="m4-btn" aria-expanded="false" aria-controls="m4-body"><span>Now boarding: working</span><span class="plus" aria-hidden="true"></span></button></h4>
+          <div class="expand" id="m4-body" role="region" aria-labelledby="m4-btn"><div class="inner"><div class="pad"><p>I’m getting into working as a writer: internships, part-time and freelance projects. If that sounds like your mission, hail me in Transmission.</p></div></div></div>
+        </div>
+        <div class="sub">
+          <h4 class="sub-h"><button class="sub-head" id="m5-btn" aria-expanded="false" aria-controls="m5-body"><span>Favorite landing sites: mountains</span><span class="plus" aria-hidden="true"></span></button></h4>
+          <div class="expand" id="m5-body" role="region" aria-labelledby="m5-btn"><div class="inner"><div class="pad"><p>Mountains are where I land when I can. Big views, thin air, and a good excuse to stop checking the clock.</p></div></div></div>
+        </div>
+      </div></div></div>
+    </article>
+
+    <article class="card" id="endeavours">
+      <h3 class="card-h">
+        <button class="card-head" id="endeavours-btn" aria-expanded="false" aria-controls="endeavours-body">
+          <span class="pico pico-magenta" aria-hidden="true"></span>
+          <span class="card-title"><span class="t">Endeavours</span><span class="s">Missions already launched</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </button>
+      </h3>
+      <div class="expand" id="endeavours-body" role="region" aria-labelledby="endeavours-btn"><div class="inner"><div class="pad">
+        <div class="sub">
+          <h4 class="sub-h"><button class="sub-head" id="e1-btn" aria-expanded="false" aria-controls="e1-body"><span>The Reading Room Quiz</span><span class="plus" aria-hidden="true"></span></button></h4>
+          <div class="expand" id="e1-body" role="region" aria-labelledby="e1-btn"><div class="inner"><div class="pad">
+            <p>A creature-based quiz to find out what kind of reader you are.</p>
+            <a class="go" href="https://the-reading-room-quiz.vercel.app" target="_blank" rel="noopener" aria-label="Launch mission: The Reading Room Quiz (opens in a new tab)">Launch mission<span aria-hidden="true"> &gt;</span></a>
+          </div></div></div>
+        </div>
+        <div class="sub">
+          <h4 class="sub-h"><button class="sub-head" id="e2-btn" aria-expanded="false" aria-controls="e2-body"><span>Field Notes on Being</span><span class="plus" aria-hidden="true"></span></button></h4>
+          <div class="expand" id="e2-body" role="region" aria-labelledby="e2-btn"><div class="inner"><div class="pad">
+            <p>My Substack, where I write personal essays like field research.</p>
+            <a class="go" href="https://open.substack.com/pub/sanskritay" target="_blank" rel="noopener" aria-label="Read the field notes: Field Notes on Being on Substack (opens in a new tab)">Read the field notes<span aria-hidden="true"> &gt;</span></a>
+          </div></div></div>
+        </div>
+        <div class="launch-status">
+          <span class="status-light" aria-hidden="true"></span>
+          <span>More missions in the queue</span>
+        </div>
+      </div></div></div>
+    </article>
+
+    <article class="card" id="transmission">
+      <h3 class="card-h">
+        <button class="card-head" id="transmission-btn" aria-expanded="false" aria-controls="transmission-body">
+          <span class="pico pico-ring" aria-hidden="true"><svg class="ringed" viewBox="0 0 56 36" width="46" height="30" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="ringg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0.5" stop-color="#f4efe1"/><stop offset="0.5" stop-color="#a89f88"/></linearGradient></defs>
+      <g fill="none" stroke="#ffb100" stroke-width="2" transform="rotate(-18 28 18)">
+        <path d="M4 18 A24 7 0 0 1 52 18"/>
+        <path d="M9 18 A19 5.4 0 0 1 47 18" stroke-opacity="0.75"/>
+      </g>
+      <circle cx="28" cy="18" r="11" fill="url(#ringg2)"/>
+      <g fill="none" stroke="#ffb100" stroke-width="2" transform="rotate(-18 28 18)">
+        <path d="M4 18 A24 7 0 0 0 52 18"/>
+        <path d="M9 18 A19 5.4 0 0 0 47 18" stroke-opacity="0.75"/>
+      </g>
+    </svg></span>
+          <span class="card-title"><span class="t">Transmission</span><span class="s">Send a signal</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </button>
+      </h3>
+      <div class="expand" id="transmission-body" role="region" aria-labelledby="transmission-btn"><div class="inner"><div class="pad">
+        <p>Mission control is listening. Reveal the frequency to get my email.</p>
+        <div class="reveal-row" id="mail-slot" aria-live="polite"><button class="btn" id="reveal" type="button" aria-label="Reveal frequency (shows my email address)">Reveal frequency</button></div>
+        <p>Or hail me on other channels: <a class="go inline" href="https://www.linkedin.com/in/sanskritiisaxxenaa" target="_blank" rel="noopener" aria-label="LinkedIn (opens in a new tab)">LinkedIn</a> and <a class="go inline" href="https://pin.it/2jmQP9fzX" target="_blank" rel="noopener" aria-label="Pinterest (opens in a new tab)">Pinterest</a>.</p>
+      </div></div></div>
+    </article>
   </div>
 </section>
+</main>
 
 <footer>
-  <p><a class="replay" id="replay" href="#">&#8635; replay launch sequence</a></p>
-  <p>&copy; 2026 Sanskriti Saxena — broadcasting from Mumbai, Earth.</p>
+  <div class="a11y-opts" id="a11y" role="group" aria-label="Page options">
+    <button class="opt" id="calm-toggle" type="button" aria-pressed="false">Calm mode</button>
+    <button class="opt" id="readable-toggle" type="button" aria-pressed="false">Readable text</button>
+    <button class="opt opt-action" id="replay" type="button">&#8635; replay launch sequence</button>
+  </div>
+  <p class="sig">&copy; 2026 Sanskriti Saxena</p>
+  <p class="fine">Broadcasting from Mumbai, Earth<span id="clock"></span></p>
 </footer>
 
 <script>
@@ -514,9 +750,11 @@
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     seedStars();
+    requestAnimationFrame(() => { if (reduceMotion) drawStatic(); });
   }
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reduceMotion = motionQuery.matches || document.documentElement.classList.contains('calm');
 
   function starCountFor(width, height){
     return Math.min(420, Math.max(90, Math.round((width * height) / 6000)));
@@ -530,6 +768,7 @@
         fx: Math.random(),
         fy: Math.random(),
         size: Math.random() < 0.15 ? 3 : 2,
+        depth: 0.3 + Math.random() * 1.1,
         phase: Math.random() * Math.PI * 2,
         speed: Math.random() * 0.02 + 0.008
       });
@@ -625,8 +864,7 @@
   }
 
   function scheduleNext(fn, min, max){
-    if (reduceMotion) return;
-    setTimeout(() => { if (!document.hidden) fn(); scheduleNext(fn, min, max); }, min + Math.random() * (max - min));
+    setTimeout(() => { if (!document.hidden && !reduceMotion) fn(); scheduleNext(fn, min, max); }, min + Math.random() * (max - min));
   }
   scheduleNext(spawnShootingStar, 1400, 4500);
   scheduleNext(spawnRocket, 5000, 11000);
@@ -634,8 +872,10 @@
   scheduleNext(spawnCat, 8000, 16000);
 
   function drawStar(s){
-    const x = s.fx * w;
-    const y = s.fy * h;
+    let x = s.fx * w - parX * 28 * s.depth;
+    let y = s.fy * h - parY * 28 * s.depth - scrollY * 0.06 * s.depth;
+    x = ((x % w) + w) % w;
+    y = ((y % h) + h) % h;
     const baseAlpha = 0.35 + 0.65 * Math.abs(Math.sin(s.phase));
     const dist = Math.hypot(x - mouseX, y - mouseY);
     const REACT_RADIUS = 90;
@@ -731,7 +971,7 @@
   function drawCat(o){
     ctx.save();
     ctx.translate(Math.round(o.x), Math.round(o.y));
-    ctx.rotate(o.rot);
+    ctx.rotate(o.rot + (o.spinRot || 0));
     ctx.scale(o.scale * (o.flip ? -1 : 1), o.scale);
 
     const tailWag = Math.sin(o.t * o.tailFreq) * 4;
@@ -783,8 +1023,92 @@
     ctx.restore();
   }
 
-  function frame(){
+  // ---------- Extra life: parallax, sparkles, cat boops, cursor trail ----------
+  let scrollY = window.scrollY || 0;
+  let parTX = 0, parTY = 0, parX = 0, parY = 0;
+  window.addEventListener('scroll', () => { scrollY = window.scrollY; }, { passive: true });
+
+  let particles = [];
+  const SPARK_COLORS = ['255,177,0', '244,239,225', '76,217,255', '255,79,163'];
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  function burst(x, y, n, hearts){
+    if (reduceMotion) return;
+    for (let i = 0; i < n; i++){
+      const a = Math.random() * Math.PI * 2;
+      const sp = 0.6 + Math.random() * 2.2;
+      particles.push(hearts ? {
+        x: x + (Math.random() - 0.5) * 18, y,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: -(0.7 + Math.random() * 0.9),
+        life: 0, max: 40 + Math.random() * 25, size: 2, color: '255,79,163', heart: true
+      } : {
+        x, y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 0, max: 28 + Math.random() * 24,
+        size: 2 + Math.floor(Math.random() * 2), color: pick(SPARK_COLORS), heart: false
+      });
+    }
+    if (particles.length > 240) particles.splice(0, particles.length - 240);
+  }
+
+  const HEART = [[0,1,0,1,0],[1,1,1,1,1],[0,1,1,1,0],[0,0,1,0,0]];
+  function drawParticle(p){
+    ctx.fillStyle = `rgba(${p.color},${1 - p.life / p.max})`;
+    if (p.heart){
+      HEART.forEach((row, j) => row.forEach((on, i) => {
+        if (on) ctx.fillRect(Math.round(p.x + i * 2), Math.round(p.y + j * 2), 2, 2);
+      }));
+    } else {
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+    }
+  }
+
+  // tap empty sky: sparkles (and sometimes a shooting star). tap a cat: it spins and sends hearts.
+  document.addEventListener('pointerdown', (e) => {
+    if (reduceMotion || document.documentElement.classList.contains('intro-on')) return;
+    if (e.target.closest && e.target.closest('a, button, .card, .orbit-nav, #intro, footer')) return;
+    const x = e.clientX, y = e.clientY;
+    for (const o of cats){
+      if (Math.hypot(x - o.x, y - o.y) < 26 * o.scale){
+        o.boop = 0;
+        burst(o.x, o.y - 14 * o.scale, 6, true);
+        return;
+      }
+    }
+    burst(x, y, 14, false);
+    if (Math.random() < 0.2) spawnShootingStar();
+  });
+
+  // mouse only: pixel-star trail behind the cursor, and a gentle parallax tilt of the sky
+  let lastTrail = 0;
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || reduceMotion) return;
+    parTX = e.clientX / w - 0.5;
+    parTY = e.clientY / h - 0.5;
+    const now = performance.now();
+    if (now - lastTrail > 45 && !document.documentElement.classList.contains('intro-on')){
+      lastTrail = now;
+      particles.push({
+        x: e.clientX + (Math.random() - 0.5) * 6, y: e.clientY + (Math.random() - 0.5) * 6,
+        vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6,
+        life: 0, max: 18 + Math.random() * 10, size: 2, color: pick(SPARK_COLORS), heart: false
+      });
+    }
+  }, { passive: true });
+
+  let looping = false;
+  function drawStatic(){
     ctx.clearRect(0, 0, w, h);
+    stars.forEach(drawStar);
+  }
+
+  function frame(){
+    if (reduceMotion){ looping = false; drawStatic(); return; }
+    looping = true;
+    ctx.clearRect(0, 0, w, h);
+    parX += (parTX - parX) * 0.06;
+    parY += (parTY - parY) * 0.06;
 
     stars.forEach(s => { s.phase += s.speed; drawStar(s); });
 
@@ -806,33 +1130,150 @@
       o.x += o.vx;
       o.t += 1;
       o.y = o.baseY + Math.sin(o.t * o.wobbleFreq) * o.wobbleAmp;
+      if (o.boop != null){
+        o.boop++;
+        const t = o.boop / 40;
+        if (t >= 1){ o.boop = null; o.spinRot = 0; }
+        else { o.spinRot = (1 - Math.pow(1 - t, 3)) * Math.PI * 2; }
+      }
       drawCat(o);
     });
     cats = cats.filter(o => o.x > -70 && o.x < w + 70);
 
+    particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vx *= 0.97; p.vy *= 0.97; p.life++; drawParticle(p); });
+    particles = particles.filter(p => p.life < p.max);
+
     requestAnimationFrame(frame);
   }
 
-  if (reduceMotion){
-    stars.forEach(drawStar);
-  } else {
-    frame();
+  frame();
+
+  // ---------- Calm mode (stops the sky animation and other motion) ----------
+  function setCalm(on){
+    document.documentElement.classList.toggle('calm', on);
+    try { if (on) localStorage.setItem('calm', '1'); else localStorage.removeItem('calm'); } catch (e) {}
+    reduceMotion = motionQuery.matches || on;
+    if (reduceMotion){
+      shootingStars = []; rockets = []; satellites = []; cats = []; particles = [];
+      drawStatic();
+    } else if (!looping){
+      frame();
+    }
   }
 
-  // ---------- Nav dot active state ----------
-  const navDots = document.querySelectorAll('.nav-dot');
-  const sections = document.querySelectorAll('.section');
-  const sectionObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting){
-        navDots.forEach(dot => dot.classList.remove('active'));
-        const match = document.querySelector(`.nav-dot[href="#${entry.target.id}"]`);
-        if (match) match.classList.add('active');
-      }
-    });
-  }, { threshold: 0.5 });
-  sections.forEach(s => sectionObserver.observe(s));
+  // ---------- Mission Control hub (expandable cards) ----------
+  (function(){
+    const hero = document.getElementById('launchpad');
+    const navDots = document.querySelectorAll('.nav-dot');
+    let heroVisible = true;
 
+    function setOpen(btn, open){
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const panel = document.getElementById(btn.getAttribute('aria-controls'));
+      panel.classList.toggle('open', open);
+      if (open) panel.removeAttribute('inert'); else panel.setAttribute('inert', '');
+      if (!open) panel.querySelectorAll('.sub-head[aria-expanded="true"]').forEach(b => setOpen(b, false));
+    }
+
+    function syncNav(){
+      navDots.forEach(dot => {
+        const id = dot.getAttribute('href').slice(1);
+        let active = false;
+        if (id === 'launchpad'){
+          active = heroVisible;
+        } else {
+          const head = document.querySelector('#' + id + ' .card-head');
+          active = !heroVisible && !!head && head.getAttribute('aria-expanded') === 'true';
+        }
+        dot.classList.toggle('active', active);
+        if (active) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
+      });
+    }
+
+    function sparkle(){
+      if (typeof spawnShootingStar === 'function' && !reduceMotion) spawnShootingStar();
+    }
+
+    function openCard(id){
+      const card = document.getElementById(id);
+      if (!card) return;
+      const head = card.querySelector('.card-head');
+      document.querySelectorAll('.card-head').forEach(b => {
+        if (b !== head && b.getAttribute('aria-expanded') === 'true') setOpen(b, false);
+      });
+      setOpen(head, true);
+      sparkle();
+      syncNav();
+      setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 380);
+    }
+
+    document.querySelectorAll('.card-head, .sub-head').forEach(btn => {
+      setOpen(btn, false);
+      btn.addEventListener('click', () => {
+        const willOpen = btn.getAttribute('aria-expanded') !== 'true';
+        const isCard = btn.classList.contains('card-head');
+        const scope = isCard ? document.querySelector('.hub-wrap') : btn.closest('.inner');
+        const sel = isCard ? '.card-head' : '.sub-head';
+        scope.querySelectorAll(sel).forEach(b => {
+          if (b !== btn && b.getAttribute('aria-expanded') === 'true') setOpen(b, false);
+        });
+        setOpen(btn, willOpen);
+        if (willOpen){
+          sparkle();
+          const target = isCard ? btn.closest('.card') : document.getElementById(btn.getAttribute('aria-controls'));
+          setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 380);
+        }
+        syncNav();
+      });
+    });
+
+    navDots.forEach(dot => dot.addEventListener('click', (e) => {
+      const id = dot.getAttribute('href').slice(1);
+      if (id === 'launchpad') return;
+      e.preventDefault();
+      openCard(id);
+    }));
+
+    new IntersectionObserver((entries) => {
+      heroVisible = entries[0].isIntersecting;
+      syncNav();
+    }, { threshold: 0.5 }).observe(hero);
+
+    const fromHash = location.hash.slice(1);
+    if (['manifest', 'endeavours', 'transmission'].includes(fromHash)) openCard(fromHash);
+    syncNav();
+  })();
+
+  // ---------- Email reveal (keeps the address out of the page source for bots) ----------
+  (function(){
+    const btn = document.getElementById('reveal');
+    const slot = document.getElementById('mail-slot');
+    if (!btn || !slot) return;
+    btn.addEventListener('click', () => {
+      const parts = ['sanskritisaxenaofficial', 'gmail', 'com'];
+      const email = parts[0] + String.fromCharCode(64) + parts[1] + '.' + parts[2];
+      slot.textContent = '';
+      const link = document.createElement('a');
+      link.className = 'email-link';
+      link.href = 'mailto:' + email;
+      link.textContent = email;
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'btn alt';
+      copy.textContent = 'Copy';
+      copy.setAttribute('aria-label', 'Copy email address');
+      copy.addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(email).then(() => {
+            copy.textContent = 'Copied!';
+            copy.setAttribute('aria-label', 'Email address copied');
+            setTimeout(() => { copy.textContent = 'Copy'; copy.setAttribute('aria-label', 'Copy email address'); }, 1500);
+          }).catch(() => {});
+        }
+      });
+      slot.append(link, copy);
+    });
+  })();
 
   // ---------- Launch sequence intro ----------
   (function(){
@@ -840,6 +1281,9 @@
     if (!intro) return;
     const html = document.documentElement;
     if (!html.classList.contains('intro-on')) { intro.remove(); return; }
+
+    const covered = document.querySelectorAll('main, nav.orbit-nav, footer, .skip');
+    covered.forEach(el => el.setAttribute('inert', ''));
 
     try { localStorage.setItem('introSeen', '1'); } catch (e) {}
 
@@ -852,6 +1296,7 @@
     function finish(){
       if (done) return;
       done = true;
+      covered.forEach(el => el.removeAttribute('inert'));
       intro.classList.add('fade');
       setTimeout(() => { html.classList.remove('intro-on'); intro.remove(); window.scrollTo(0, 0); }, 650);
     }
@@ -893,6 +1338,86 @@
       finish();
     }
     run();
+  })();
+
+  // ---------- Live touches: typed tagline, name glitch, home-port clock ----------
+  (function(){
+    const html = document.documentElement;
+    const typed = document.getElementById('typed');
+    const h1 = document.querySelector('.hero-content h1');
+    const clock = document.getElementById('clock');
+
+    function tick(){
+      try {
+        const t = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(new Date());
+        clock.textContent = ' · home port time ' + t;
+      } catch (e) { clock.textContent = ''; }
+    }
+    if (clock){ tick(); setInterval(tick, 20000); }
+
+    if (!typed) return;
+
+    const FULL = 'Currently in orbit. Send a signal if you’re passing by.';
+    const lines = [
+      'Currently in orbit.',
+      'Writer and essayist.',
+      'Making things, just because.',
+      'Send a signal if you’re passing by.'
+    ];
+    if (!reduceMotion) typed.textContent = '';
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    (async function loop(){
+      while (html.classList.contains('intro-on')) await sleep(250);
+      await sleep(400);
+      let i = 0;
+      while (true){
+        if (reduceMotion){ typed.textContent = FULL; await sleep(400); continue; }
+        const text = lines[i % lines.length];
+        for (let c = 1; c <= text.length && !reduceMotion; c++){ typed.textContent = text.slice(0, c); await sleep(48); }
+        if (reduceMotion) continue;
+        await sleep(1700);
+        for (let c = text.length - 1; c >= 0 && !reduceMotion; c--){ typed.textContent = text.slice(0, c); await sleep(22); }
+        await sleep(250);
+        i++;
+      }
+    })();
+
+    if (h1){
+      (function glitchLater(){
+        setTimeout(() => {
+          if (!reduceMotion){
+            h1.classList.add('glitch');
+            setTimeout(() => h1.classList.remove('glitch'), 400);
+          }
+          glitchLater();
+        }, 6000 + Math.random() * 6000);
+      })();
+    }
+  })();
+
+  // ---------- Display option toggles ----------
+  (function(){
+    const html = document.documentElement;
+    const calmBtn = document.getElementById('calm-toggle');
+    const readBtn = document.getElementById('readable-toggle');
+    if (!calmBtn || !readBtn) return;
+
+    function paint(){
+      calmBtn.setAttribute('aria-pressed', String(reduceMotion));
+      readBtn.setAttribute('aria-pressed', String(html.classList.contains('readable')));
+    }
+    if (motionQuery.matches){
+      calmBtn.disabled = true;
+      calmBtn.title = 'Your device is already set to reduce motion';
+    }
+    calmBtn.addEventListener('click', () => { setCalm(!html.classList.contains('calm')); paint(); });
+    readBtn.addEventListener('click', () => {
+      const on = !html.classList.contains('readable');
+      html.classList.toggle('readable', on);
+      try { if (on) localStorage.setItem('readable', '1'); else localStorage.removeItem('readable'); } catch (e) {}
+      paint();
+    });
+    paint();
   })();
 
   // ---------- Replay link ----------
